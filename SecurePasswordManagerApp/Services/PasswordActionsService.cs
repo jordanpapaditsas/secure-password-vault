@@ -1,9 +1,17 @@
 ﻿using SecurePasswordVault.Models;
+using SecurePasswordVault.Utils;
 
 namespace SecurePasswordVault.Services
 {
     public class PasswordActionsService
     {
+        private readonly HelpersService _helpersService;
+
+        public PasswordActionsService(HelpersService helpersService)
+        {
+            _helpersService = helpersService;
+        }
+
         public void CreatePassword()
         {
             const int minLength = 12;
@@ -26,45 +34,34 @@ namespace SecurePasswordVault.Services
                 }
             }
 
-            Console.WriteLine($"Please enter the desired length for the password with a minimum length of {minLength} (e.g., 16):");
+            Console.WriteLine("Would you like to create a password manually or automatically? (Enter 'manual' or 'auto')");
             while (true)
             {
-                string? lengthInput = Console.ReadLine()?.Trim();
-
-                if (int.TryParse(lengthInput, out int passwordLength) &&
-                    passwordLength >= minLength &&
-                    passwordLength <= maxLength)
+                var choice = Console.ReadLine()?.Trim().ToLower();
+                if (choice == "manual")
                 {
-                    passwordEntry.EncryptedPassword = GeneratePassword(passwordLength);
-                    Console.WriteLine($"The password \"{passwordEntry.EncryptedPassword}\" for {passwordEntry.WebsiteName} has been created successfully.");
+                    HelpersService.ManualCreation(passwordEntry, minLength, maxLength);
+                    break;
+                }
+                else if (choice == "auto")
+                {
+                    HelpersService.AutomaticGeneration(passwordEntry, minLength, maxLength);
                     break;
                 }
                 else
                 {
-                    Console.WriteLine($"Invalid input. Please enter a whole number with a minimum length of {minLength}.");
-
+                    Console.WriteLine("Invalid choice. Please enter 'manual' or 'auto'.");
                 }
             }
         }
 
+       
         public string RetrievePassword(string websiteName)
         {
             //TODO Implementation of the method to retrieve. (Based on websiteName) 
             return "RetrievedPasswordFor" + websiteName;
         }
 
-       private string GeneratePassword(int length)
-        {
-            const string validChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*()";
-            var password = "";
-            var random = new Random();
-            for (int i = 0; i < length; i++)
-            {
-                int index = random.Next(validChars.Length);
-                password += validChars[index];
-            }
-
-            return password;
-        }
+       
     }
 }
