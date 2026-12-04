@@ -1,10 +1,11 @@
 ﻿using SecurePasswordVault.Models;
+using System.Text;
 
 namespace SecurePasswordVault.Utils
 {
     public class HelpersService
     {
-        public static void ManualCreation(PasswordEntry passwordEntry, int minLength, int maxLength)
+        public void ManualCreation(PasswordEntry passwordEntry, int minLength, int maxLength)
         {
             Console.WriteLine($"Please enter your desired password with a minimum length of {minLength} (e.g., 16):");
             while (true)
@@ -14,8 +15,12 @@ namespace SecurePasswordVault.Utils
                     passwordInput.Length >= minLength &&
                     passwordInput.Length <= maxLength)
                 {
-                    passwordEntry.EncryptedPassword = passwordInput;
-                    Console.WriteLine($"The password \"{passwordEntry.EncryptedPassword}\" for {passwordEntry.WebsiteName} has been created successfully.");
+                    var manualPassword = passwordInput;
+
+                    Console.WriteLine($"The password \"{manualPassword}\" for {passwordEntry.WebsiteName} has been created successfully.");
+
+                    passwordEntry.EncryptedPassword = Encrypt(manualPassword);
+                    SavePasswordEntry(passwordEntry);
                     break;
                 }
                 else
@@ -25,7 +30,7 @@ namespace SecurePasswordVault.Utils
             }
         }
 
-        public static void AutomaticGeneration(PasswordEntry passwordEntry, int minLength, int maxLength)
+        public void AutomaticGeneration(PasswordEntry passwordEntry, int minLength, int maxLength)
         {
             Console.WriteLine($"Please enter the desired length for the password with a minimum length of {minLength} (e.g., 12):");
             while (true)
@@ -36,8 +41,12 @@ namespace SecurePasswordVault.Utils
                     passwordLength >= minLength &&
                     passwordLength <= maxLength)
                 {
-                    passwordEntry.EncryptedPassword = GeneratePassword(passwordLength);
-                    Console.WriteLine($"The password \"{passwordEntry.EncryptedPassword}\" for {passwordEntry.WebsiteName} has been created successfully.");
+                    var generatedPassword = GeneratePassword(passwordLength);
+
+                    Console.WriteLine($"The password \"{generatedPassword}\" for {passwordEntry.WebsiteName} has been created successfully.");
+
+                    passwordEntry.EncryptedPassword = Encrypt(generatedPassword);
+                    SavePasswordEntry(passwordEntry);
                     break;
                 }
                 else
@@ -60,6 +69,38 @@ namespace SecurePasswordVault.Utils
             }
 
             return password;
+        }
+
+        public string Encrypt(string password)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(password);
+            return Convert.ToBase64String(bytes);
+        }
+
+        public string Decrypt(string password)
+        {
+            byte[] bytes = Convert.FromBase64String(password);
+            return Encoding.UTF8.GetString(bytes);
+        }
+
+        private static void SavePasswordEntry(PasswordEntry entry)
+        {
+            string folderPath = @"C:\passwords";
+            string filePath = Path.Combine(folderPath, "passwords.txt");
+
+            Directory.CreateDirectory(folderPath);
+
+            string passwordBlock =
+                $"{entry.WebsiteName}" + " " + $"{ entry.EncryptedPassword}{ Environment.NewLine}";
+
+            File.AppendAllText(filePath, passwordBlock);
+        }
+
+        public string GetPasswordsFilePath()
+        {
+            string folderPath = @"C:\passwords";
+            string filePath = Path.Combine(folderPath, "passwords.txt");
+            return filePath;
         }
     }
 }

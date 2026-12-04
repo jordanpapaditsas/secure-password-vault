@@ -40,12 +40,12 @@ namespace SecurePasswordVault.Services
                 var choice = Console.ReadLine()?.Trim().ToLower();
                 if (choice == "manual")
                 {
-                    HelpersService.ManualCreation(passwordEntry, minLength, maxLength);
+                    _helpersService.ManualCreation(passwordEntry, minLength, maxLength);
                     break;
                 }
                 else if (choice == "auto")
                 {
-                    HelpersService.AutomaticGeneration(passwordEntry, minLength, maxLength);
+                    _helpersService.AutomaticGeneration(passwordEntry, minLength, maxLength);
                     break;
                 }
                 else
@@ -58,10 +58,30 @@ namespace SecurePasswordVault.Services
        
         public string RetrievePassword(string websiteName)
         {
-            //TODO Implementation of the method to retrieve. (Based on websiteName) 
-            return "RetrievedPasswordFor" + websiteName;
-        }
+            string path = _helpersService.GetPasswordsFilePath();
 
-       
+            if (path == null || !File.Exists(path))
+            {
+                Console.WriteLine("Passwords file not found.");
+                return string.Empty;
+            }
+            else
+            {
+                string[] lines = File.ReadAllLines(path);
+                foreach (var line in lines)
+                {
+                    if (line.Contains(websiteName))
+                    {
+                        var parts = line.Split(new[] { websiteName }, StringSplitOptions.None);
+                        if (parts.Length == 2)
+                        {
+                            string encryptedPassword = parts[1].Trim();
+                            return _helpersService.Decrypt(encryptedPassword);
+                        }
+                    }
+                }
+                return string.Empty;
+            }
+        }
     }
 }
