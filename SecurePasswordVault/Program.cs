@@ -1,1 +1,4 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using SecurePasswordVault;
+
+var app = new PasswordManager();
+app.Run();

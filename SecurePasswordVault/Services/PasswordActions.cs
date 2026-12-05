@@ -7,9 +7,11 @@ namespace SecurePasswordVault.Services
     /// </summary>
     public class PasswordActions
     {
-        public PasswordActions()
+        // Inject helpers class instance that will be used for password creation.
+        private readonly Helpers _helpers;
+        public PasswordActions(Helpers helpers)
         {
-
+            _helpers = helpers;
         }
 
         public void CreatePassword()
@@ -21,7 +23,7 @@ namespace SecurePasswordVault.Services
             while (true)
             {
                 Console.WriteLine("Please enter a website or a service name(e.g, Google, Facebook, Instagram)");
-                var input = Console.ReadLine()?.Trim();
+                string? input = Console.ReadLine()?.Trim();
 
                 if (!string.IsNullOrWhiteSpace(input))
                 {
@@ -38,7 +40,7 @@ namespace SecurePasswordVault.Services
 
             while(true)
             {
-                var input = Console.ReadLine()?.Trim().ToLower();
+                string? input = Console.ReadLine()?.Trim().ToLower();
                 if (input == "manual")
                 {
                     break;
