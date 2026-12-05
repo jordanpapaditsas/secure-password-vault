@@ -1,0 +1,57 @@
+﻿using SecurePasswordVault.Models;
+
+namespace SecurePasswordVault.Services
+{
+    /// <summary>
+    /// The main service class that it is repsonsible for executing the password management actions.
+    /// </summary>
+    public class PasswordActions
+    {
+        public PasswordActions()
+        {
+
+        }
+
+        public void CreatePassword()
+        {
+            int minLength = 12;
+            int maxLength = 48;
+            var passwordEntry = new PasswordEntry();
+
+            while (true)
+            {
+                Console.WriteLine("Please enter a website or a service name(e.g, Google, Facebook, Instagram)");
+                var input = Console.ReadLine()?.Trim();
+
+                if (!string.IsNullOrWhiteSpace(input))
+                {
+                    passwordEntry.WebsiteName = input;
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Website or service name cannot be empty. Please try again.");
+                }
+            }
+
+            Console.WriteLine("Would you like to create a password manually or automatically? (Enter \"manual\" or \"auto\")");
+
+            while(true)
+            {
+                var input = Console.ReadLine()?.Trim().ToLower();
+                if (input == "manual")
+                {
+                    break;
+                }
+                else if (input == "auto")
+                {
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid input. Please enter \"manual\" or \"auto\".");
+                }
+            }
+        }
+    }
+}
