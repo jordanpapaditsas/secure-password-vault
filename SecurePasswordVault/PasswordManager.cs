@@ -33,7 +33,7 @@ namespace SecurePasswordVault
                         passwordActions.CreatePassword();
                         break;
                     case "2":
-                        Console.WriteLine("Please enter the Website or service name for which you want to retrieve the password:");
+                        Console.WriteLine("Please enter the Website or the service name that is associated with the password you want to retrieve:");
                         string? input = Console.ReadLine()?.Trim();
 
                         break;

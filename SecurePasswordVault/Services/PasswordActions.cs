@@ -36,6 +36,7 @@ namespace SecurePasswordVault.Services
                 }
             }
 
+            // Prompts the user to type "manual" or "auto" for executing action accordingly.
             Console.WriteLine("Would you like to create a password manually or automatically? (Enter \"manual\" or \"auto\")");
 
             while(true)
@@ -43,10 +44,12 @@ namespace SecurePasswordVault.Services
                 string? input = Console.ReadLine()?.Trim().ToLower();
                 if (input == "manual")
                 {
+                    _helpers.CreatePasswordManually(passwordEntry, minLength, maxLength);
                     break;
                 }
                 else if (input == "auto")
                 {
+                    _helpers.CreatePasswordAutomatically(passwordEntry, minLength, maxLength);
                     break;
                 }
                 else

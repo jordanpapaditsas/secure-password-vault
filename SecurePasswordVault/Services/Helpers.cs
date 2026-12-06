@@ -22,7 +22,8 @@ namespace SecurePasswordVault.Services
                     string password = input;
 
                     Console.WriteLine($"The password \"{password}\" for {passwordEntry.WebsiteName} has been created successfully.");
-
+                    passwordEntry.EncryptedPassword = Encrypt(password);
+                    SavePasswordEntry(passwordEntry);
                     break;
                 }
                 else
@@ -41,6 +42,7 @@ namespace SecurePasswordVault.Services
             {
                 string? input = Console.ReadLine()?.Trim();
 
+                // Guard against invalid input(e.g., given string characters instead of numbers for password length).
                 if (int.TryParse(input, out int passwordLength) &&
                     passwordLength >= minLength &&
                     passwordLength <= maxLength)
@@ -48,7 +50,8 @@ namespace SecurePasswordVault.Services
                     string password = GenerateRandomPassword(passwordLength);
 
                     Console.WriteLine($"The password \"{password}\" for {passwordEntry.WebsiteName} has been generated successfully.");
-
+                    passwordEntry.EncryptedPassword = Encrypt(password);
+                    SavePasswordEntry(passwordEntry);
                     break;
                 }
             }
@@ -70,6 +73,52 @@ namespace SecurePasswordVault.Services
             }
 
             return password;
+        }
+
+        // Method for encrypting a password using a simple substitution cipher.
+        public string Encrypt(string password)
+        {
+            // Convert the password string to an array of characters.
+            char[] characters = password.ToCharArray();
+
+            // Loop through each character in the array 
+            // and shift the current character one position forward to encrypt it.
+            for (int i = 0; i < characters.Length; i++)
+            {
+                characters[i] = (char)(characters[i] + 1);
+            }
+
+            // Create a new password string and return it based on the character array encryption.
+            return new string(characters);
+        }
+
+        // Method for decrypting a password using a simple substitution cipher.
+        public string Decrypt(string password)
+        {
+            // Convert the password string to an array of characters.
+            char[] characters = password.ToCharArray();
+
+            // Loop through each character in the array 
+            // and shift the current character one position backward to decrypt it.
+            for (int i = 0; i < characters.Length; i++)
+            {
+                characters[i] = (char)(characters[i] - 1);
+            }
+
+            // Create a new password string and return it based on the character array decryption.
+            return new string(characters);
+        }
+
+        private static void SavePasswordEntry(PasswordEntry entry)
+        {
+            string folderPath = @"C:\passwords";
+            string filePath = Path.Combine(folderPath, "passwords.txt");
+
+            Directory.CreateDirectory(folderPath);
+
+            string passwordEntry = $"{entry.WebsiteName}" + " " + $"{entry.EncryptedPassword}{Environment.NewLine}";
+
+            File.AppendAllText(filePath, passwordEntry);
         }
     }
 }
