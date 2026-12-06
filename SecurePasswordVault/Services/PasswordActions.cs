@@ -58,5 +58,38 @@ namespace SecurePasswordVault.Services
                 }
             }
         }
+
+        public string RetrievePassword(string websiteName)
+        {
+            // Get the path to the passwords file using the helpers service.
+            string path = _helpers.GetPasswordsFilePath();
+
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                Console.WriteLine("Passwords file not found.");
+                return string.Empty;
+            }
+            else
+            {
+                // With the help of File class, read all lines from the passwords.txt file
+                // and search for the line that contains the website or service name provided by the user input.
+                string[] lines = File.ReadAllLines(path);
+                foreach(var line in lines)
+                {
+                    if (line.Contains(websiteName))
+                    {
+                        // If the line contains the website or the service name, split the line into parts,
+                        // using the input provided as the delimiter, then retrieve the encrypted password from the second part of the split line.
+                        var parts = line.Split(new[] { websiteName }, StringSplitOptions.None);
+                        if (parts.Length == 2)
+                        {
+                            string encryptedPassword = parts[1].Trim();
+                            return _helpers.Decrypt(encryptedPassword);
+                        }
+                    }
+                }
+                return string.Empty;
+            }
+        }
     }
 }

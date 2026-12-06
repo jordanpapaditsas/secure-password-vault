@@ -21,9 +21,16 @@ namespace SecurePasswordVault.Services
                 {
                     string password = input;
 
+                    // Check the password for common words and prints a message for user.
+                    PasswordStrengthChecker(password);
+
                     Console.WriteLine($"The password \"{password}\" for {passwordEntry.WebsiteName} has been created successfully.");
+
+                    // Method for encrypting the password given by the input of the user.
                     passwordEntry.EncryptedPassword = Encrypt(password);
-                    SavePasswordEntry(passwordEntry);
+
+                    // Create directory if not exists, and save the password entry in the passwords.txt file.  
+                    CreateDirectoryAndSavePasswordEntry(passwordEntry);
                     break;
                 }
                 else
@@ -51,7 +58,7 @@ namespace SecurePasswordVault.Services
 
                     Console.WriteLine($"The password \"{password}\" for {passwordEntry.WebsiteName} has been generated successfully.");
                     passwordEntry.EncryptedPassword = Encrypt(password);
-                    SavePasswordEntry(passwordEntry);
+                    CreateDirectoryAndSavePasswordEntry(passwordEntry);
                     break;
                 }
             }
@@ -109,8 +116,10 @@ namespace SecurePasswordVault.Services
             return new string(characters);
         }
 
-        private static void SavePasswordEntry(PasswordEntry entry)
+        private static void CreateDirectoryAndSavePasswordEntry(PasswordEntry entry)
         {
+            // Create a directory based on the path given, while we use Directory class, then constructing the password entry with 
+            // both website name and password and append it on the file we have created.
             string folderPath = @"C:\passwords";
             string filePath = Path.Combine(folderPath, "passwords.txt");
 
@@ -119,6 +128,41 @@ namespace SecurePasswordVault.Services
             string passwordEntry = $"{entry.WebsiteName}" + " " + $"{entry.EncryptedPassword}{Environment.NewLine}";
 
             File.AppendAllText(filePath, passwordEntry);
+        }
+
+        // Retrieve the path which passwords.txt file is saved.
+        public string GetPasswordsFilePath()
+        {
+            string folderPath = @"C:\passwords";
+            string filePath = Path.Combine(folderPath, "passwords.txt");
+            return filePath ?? string.Empty;
+        }
+
+        public void PasswordStrengthChecker(string password)
+        {
+            // Create a list with some of the common words a password can contain
+            List<string> commonWords = new List<string>(["password", "user", "admin", "123456789", "0987654321"]);
+            bool isWeakPassword = false;
+
+            foreach(var word in commonWords)
+            {
+                // For each word in the list of common words, check if the password from user input contains any of these words, 
+                // while using the enum StringComparison to ignore any letter cases.
+                if (password.Contains(word, StringComparison.OrdinalIgnoreCase))
+                {
+                    isWeakPassword = true;
+                    break;
+                }
+            }
+
+            if (isWeakPassword)
+            {
+                Console.WriteLine("Your password is weak, consider using a stronger password with a mix of special characters, numbers, upper and lower case letters.");
+            }
+            else
+            {
+                Console.WriteLine("Your password is strong!");
+            }
         }
     }
 }

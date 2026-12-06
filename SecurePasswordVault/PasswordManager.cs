@@ -27,6 +27,7 @@ namespace SecurePasswordVault
             {
                 menu.Display();
 
+                // Generated menu with 3 options, using switch method with 3 cases so the user can choose one at a time.
                 switch(Console.ReadLine()?.Trim())
                 {
                     case "1":
@@ -35,6 +36,24 @@ namespace SecurePasswordVault
                     case "2":
                         Console.WriteLine("Please enter the Website or the service name that is associated with the password you want to retrieve:");
                         string? input = Console.ReadLine()?.Trim();
+
+                        if (!string.IsNullOrWhiteSpace(input))
+                        {
+                            var passwordRetrieved = passwordActions.RetrievePassword(input);
+
+                            if (!string.IsNullOrWhiteSpace(passwordRetrieved))
+                            {
+                                Console.WriteLine($"Retrieved password for {input}: {passwordRetrieved}");
+                            }
+                            else
+                            {
+                                Console.WriteLine($"No password found for {input}.");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Website or service name cannot be empty. Please try again.");
+                        }
 
                         break;
                     case "3":
